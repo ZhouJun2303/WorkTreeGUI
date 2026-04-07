@@ -1,0 +1,46 @@
+# Build outputs
+**/bin/
+**/obj/
+**/artifacts/
+
+# User-specific files
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio
+.vs/
+TestResults/
+*.VC.db
+*.VC.VC.opendb
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+
+# NuGet
+**/packages/
+**/*.nupkg
+**/*.snupkg
+**/project.assets.json
+**/project.nuget.cache
+**/nuget.config
+**/NuGet.Config
+
+# dotnet tool restore / local tools
+.config/
+
+# Logs
+*.log
+
+# OS / tooling cruft
+Thumbs.db
+Desktop.ini
+
+# Generated publish outputs (optional, already covered by bin/)
+**/publish/

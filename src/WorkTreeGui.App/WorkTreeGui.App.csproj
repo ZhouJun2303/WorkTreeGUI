@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkTreeGui.Core\WorkTreeGui.Core.csproj" />
+    <ProjectReference Include="..\WorkTreeGui.Git\WorkTreeGui.Git.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <Target Name="GenerateAppIcon" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <_IconOut>$(ProjectDir)Assets\app.ico</_IconOut>
+      <_IconGenProject>$(MSBuildProjectDirectory)\..\..\tools\WorkTreeGui.IconGen\WorkTreeGui.IconGen.csproj</_IconGenProject>
+    </PropertyGroup>
+    <Message Importance="Low" Text="Generating app icon: $(_IconOut)" />
+    <Exec Command="dotnet run --project &quot;$(_IconGenProject)&quot; -- -o &quot;$(_IconOut)&quot;" />
+  </Target>
+
+</Project>
