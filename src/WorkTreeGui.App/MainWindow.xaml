@@ -21,6 +21,8 @@
             <Separator/>
             <Button Content="打开目录" Command="{Binding OpenSelectedWorktreeCommand}" />
             <Button Content="复制路径" Command="{Binding CopySelectedWorktreePathCommand}" />
+            <Separator/>
+            <Button Content="打开配置" Command="{Binding OpenSettingsFileCommand}" />
         </ToolBar>
 
         <Grid>

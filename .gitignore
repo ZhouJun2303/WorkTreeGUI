@@ -44,3 +44,5 @@ Desktop.ini
 
 # Generated publish outputs (optional, already covered by bin/)
 **/publish/
+.cursor
+.worktree

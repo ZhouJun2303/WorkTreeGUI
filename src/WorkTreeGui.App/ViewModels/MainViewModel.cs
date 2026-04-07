@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using WorkTreeGui.App.Infrastructure;
 using WorkTreeGui.App.Infrastructure.Logging;
@@ -79,6 +80,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand RemoveWorktreeCommand { get; }
     public RelayCommand OpenSelectedWorktreeCommand { get; }
     public RelayCommand CopySelectedWorktreePathCommand { get; }
+    public RelayCommand OpenSettingsFileCommand { get; }
 
     public MainViewModel()
     {
@@ -95,6 +97,7 @@ public sealed class MainViewModel : ObservableObject
         RemoveWorktreeCommand = new RelayCommand(async () => await RemoveWorktreeAsync(), () => !IsBusy && SelectedRepository is not null && SelectedWorktree is not null);
         OpenSelectedWorktreeCommand = new RelayCommand(OpenSelectedWorktree, () => SelectedWorktree is not null);
         CopySelectedWorktreePathCommand = new RelayCommand(CopySelectedWorktreePath, () => SelectedWorktree is not null);
+        OpenSettingsFileCommand = new RelayCommand(() => _ = OpenSettingsFileAsync(), () => !IsBusy);
 
         _ = InitializeAsync();
     }
@@ -531,6 +534,44 @@ public sealed class MainViewModel : ObservableObject
         _logger.Log(LogLevel.Info, "已复制路径到剪贴板");
     }
 
+    private async Task OpenSettingsFileAsync()
+    {
+        try
+        {
+            // 让路径“可见”：如果还没生成配置文件，则先落盘一次
+            if (!File.Exists(AppPaths.SettingsJsonPath))
+            {
+                await SaveSettingsAsync();
+            }
+
+            var path = AppPaths.SettingsJsonPath;
+
+            if (File.Exists(path))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"/select,\"{path}\"",
+                    UseShellExecute = true
+                });
+            }
+            else
+            {
+                // 极端情况：保存失败或权限问题，至少打开目录
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = AppPaths.AppDataDir,
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Log(LogLevel.Error, ex, "打开配置文件失败");
+            System.Windows.MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void RaiseCommandStates()
     {
         AddRepositoryCommand.RaiseCanExecuteChanged();
@@ -541,6 +582,7 @@ public sealed class MainViewModel : ObservableObject
         RemoveWorktreeCommand.RaiseCanExecuteChanged();
         OpenSelectedWorktreeCommand.RaiseCanExecuteChanged();
         CopySelectedWorktreePathCommand.RaiseCanExecuteChanged();
+        OpenSettingsFileCommand.RaiseCanExecuteChanged();
     }
 }
 

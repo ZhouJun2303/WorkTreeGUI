@@ -13,8 +13,7 @@ try
 
     using var bmp = RenderIconBitmap(256);
     using var icon = IconFromBitmap(bmp);
-    using var fs = File.Create(outPath);
-    icon.Save(fs);
+    WriteIconWithRetry(outPath, icon);
 
     Console.WriteLine($"Wrote: {outPath}");
     return 0;
@@ -87,6 +86,48 @@ static void TryWriteLog(string text)
     {
         // ignore
     }
+}
+
+static void WriteIconWithRetry(string outPath, Icon icon)
+{
+    var dir = Path.GetDirectoryName(outPath);
+    if (!string.IsNullOrWhiteSpace(dir))
+    {
+        Directory.CreateDirectory(dir);
+    }
+
+    // 先写临时文件，避免目标文件被占用时直接失败
+    var tmp = outPath + ".tmp";
+    using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.Read))
+    {
+        icon.Save(fs);
+    }
+
+    // 再替换目标文件；如果被占用，做短暂重试（常见于 explorer/IDE 预览锁住 .ico）
+    Exception? last = null;
+    for (var attempt = 0; attempt < 12; attempt++)
+    {
+        try
+        {
+            if (File.Exists(outPath))
+            {
+                File.Replace(tmp, outPath, destinationBackupFileName: null);
+            }
+            else
+            {
+                File.Move(tmp, outPath);
+            }
+            return;
+        }
+        catch (IOException ex)
+        {
+            last = ex;
+            Thread.Sleep(80 + attempt * 80);
+        }
+    }
+
+    try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* ignore */ }
+    throw new IOException($"写入图标失败（文件可能被占用）：{outPath}", last);
 }
 
 static Bitmap RenderIconBitmap(int size)
